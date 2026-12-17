@@ -65,6 +65,7 @@ class _HomeScreenState extends State<HomeScreen> {
       MaterialPageRoute(
         builder: (context) {
           return OperationFormScreen(
+            currency: currency,
             operation: operation,
           );
         },
@@ -245,6 +246,7 @@ class _HomeScreenState extends State<HomeScreen> {
                                     builder: (context) {
                                       return StatisticsScreen(
                                         state: state,
+                                        currency: currency,
                                       );
                                     },
                                   ),

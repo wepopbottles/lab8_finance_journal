@@ -4,10 +4,12 @@ import 'finance_operation.dart';
 
 class OperationFormScreen extends StatefulWidget {
   final FinanceOperation? operation;
+  final String currency;
 
   const OperationFormScreen({
     super.key,
     this.operation,
+    required this.currency,
   });
 
   @override
@@ -150,10 +152,10 @@ class _OperationFormScreenState
                 const TextInputType.numberWithOptions(
               decimal: true,
             ),
-            decoration: const InputDecoration(
+            decoration: InputDecoration(
               labelText: 'Сумма',
-              prefixText: '₽ ',
-              border: OutlineInputBorder(),
+              prefixText: '${widget.currency} ',
+              border: const OutlineInputBorder(),
             ),
           ),
           const SizedBox(height: 16),
