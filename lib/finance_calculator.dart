@@ -3,7 +3,7 @@ import 'finance_operation.dart';
 class FinanceCalculator {
   static double sumByType(
     List<FinanceOperation> operations,
-    String type,
+    OperationType type,
   ) {
     return operations
         .where((operation) => operation.type == type)
@@ -16,7 +16,7 @@ class FinanceCalculator {
   static double balance(
     List<FinanceOperation> operations,
   ) {
-    return sumByType(operations, 'Доход') -
-        sumByType(operations, 'Расход');
+    return sumByType(operations, OperationType.income) -
+        sumByType(operations, OperationType.expense);
   }
 }

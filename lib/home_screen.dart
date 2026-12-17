@@ -91,7 +91,7 @@ class _HomeScreenState extends State<HomeScreen> {
       ],
       ...state.operations.map((item) => [
             DateFormat('dd.MM.yyyy').format(item.date),
-            item.type,
+            item.type.label,
             item.amount,
             item.category,
             item.description,
@@ -363,7 +363,7 @@ class _HomeScreenState extends State<HomeScreen> {
   Widget operationTile(
     FinanceOperation operation,
   ) {
-    final isIncome = operation.type == 'Доход';
+    final isIncome = operation.type == OperationType.income;
 
     return Card(
       child: ListTile(

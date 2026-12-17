@@ -52,14 +52,14 @@ class FinanceState extends ChangeNotifier {
   double get totalIncome {
     return FinanceCalculator.sumByType(
       filteredOperations,
-      'Доход',
+      OperationType.income,
     );
   }
 
   double get totalExpense {
     return FinanceCalculator.sumByType(
       filteredOperations,
-      'Расход',
+      OperationType.expense,
     );
   }
 
@@ -99,7 +99,7 @@ class FinanceState extends ChangeNotifier {
     final result = <String, double>{};
 
     for (final item in filteredOperations) {
-      if (item.type == 'Расход') {
+      if (item.type == OperationType.expense) {
         result[item.category] =
             (result[item.category] ?? 0) + item.amount;
       }
