@@ -1,30 +1,68 @@
-// This is a basic Flutter widget test.
-//
-// To perform an interaction with a widget in your test, use the WidgetTester
-// utility in the flutter_test package. For example, you can send tap and scroll
-// gestures. You can also use WidgetTester to find child widgets in the widget
-// tree, read text, and verify that the values of widget properties are correct.
-
-import 'package:flutter/material.dart';
+import 'package:flutter/services.dart';
 import 'package:flutter_test/flutter_test.dart';
-
-import 'package:lab8_finance_journal/main.dart';
+import 'package:intl/date_symbol_data_local.dart';
+import 'package:lab8_financial_journal/main.dart';
+import 'package:shared_preferences/shared_preferences.dart';
+import 'package:sqflite/sqflite.dart';
 
 void main() {
-  testWidgets('Counter increments smoke test', (WidgetTester tester) async {
-    // Build our app and trigger a frame.
-    await tester.pumpWidget(const MyApp());
+  testWidgets('category filter can return to all operations', (
+    tester,
+  ) async {
+    SharedPreferences.setMockInitialValues({});
+    databaseFactory = databaseFactorySqflitePlugin;
+    addTearDown(() => databaseFactory = null);
+    await tester.binding.setSurfaceSize(const Size(500, 900));
+    addTearDown(() => tester.binding.setSurfaceSize(null));
 
-    // Verify that our counter starts at 0.
-    expect(find.text('0'), findsOneWidget);
-    expect(find.text('1'), findsNothing);
+    await initializeDateFormatting('ru');
+    const channel = MethodChannel('com.tekartik.sqflite');
+    final messenger = tester.binding.defaultBinaryMessenger;
+    messenger.setMockMethodCallHandler(channel, (call) async {
+      switch (call.method) {
+        case 'getDatabasesPath':
+          return '/test';
+        case 'openDatabase':
+          return {'id': 1};
+        case 'execute':
+          return null;
+        case 'query':
+          final sql = (call.arguments as Map)['sql'] as String;
+          if (sql.toLowerCase().contains('user_version')) {
+            return [
+              {'user_version': 1},
+            ];
+          }
+          return [
+            {
+              'id': 1,
+              'type': 'Расход',
+              'amount': 120.0,
+              'category': 'Продукты',
+              'description': 'Покупка продуктов',
+              'date': DateTime.now().toIso8601String(),
+            },
+          ];
+        default:
+          throw UnsupportedError(call.method);
+      }
+    });
+    addTearDown(() => messenger.setMockMethodCallHandler(channel, null));
 
-    // Tap the '+' icon and trigger a frame.
-    await tester.tap(find.byIcon(Icons.add));
-    await tester.pump();
+    await tester.pumpWidget(const FinanceApp());
+    await tester.pumpAndSettle();
+    expect(find.text('Покупка продуктов'), findsOneWidget);
 
-    // Verify that our counter has incremented.
-    expect(find.text('0'), findsNothing);
-    expect(find.text('1'), findsOneWidget);
+    await tester.tap(find.text('Все категории'));
+    await tester.pumpAndSettle();
+    await tester.tap(find.text('Транспорт').last);
+    await tester.pumpAndSettle();
+    expect(find.text('Покупка продуктов'), findsNothing);
+
+    await tester.tap(find.text('Транспорт'));
+    await tester.pumpAndSettle();
+    await tester.tap(find.text('Все категории').last);
+    await tester.pumpAndSettle();
+    expect(find.text('Покупка продуктов'), findsOneWidget);
   });
 }
