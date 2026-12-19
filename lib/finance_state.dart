@@ -11,7 +11,9 @@ class FinanceState extends ChangeNotifier {
 
   FinanceState(this.repository);
 
-  List<FinanceOperation> operations = [];
+  List<FinanceOperation> _operations = const [];
+
+  List<FinanceOperation> get operations => _operations;
 
   bool isLoading = false;
   String? error;
@@ -31,7 +33,7 @@ class FinanceState extends ChangeNotifier {
     notifyListeners();
 
     try {
-      operations = await repository.getOperations();
+      _operations = List.unmodifiable(await repository.getOperations());
     } catch (e) {
       error = e.toString();
     }
@@ -61,7 +63,7 @@ class FinanceState extends ChangeNotifier {
   }
 
   List<FinanceOperation> get filteredOperations {
-    return operations.where((item) {
+    return _operations.where((item) {
       final sameMonth =
           item.date.year == selectedMonth.year &&
           item.date.month == selectedMonth.month;

@@ -16,10 +16,20 @@ Future<String> sqlite(File database, String sql) async {
   return result.stdout as String;
 }
 
+class _FixtureRepository extends FinanceRepository {
+  _FixtureRepository(this.operations) : super(FinanceDatabase.instance);
+
+  final List<FinanceOperation> operations;
+
+  @override
+  Future<List<FinanceOperation>> getOperations() async => operations;
+}
+
 void main() {
   late List<Map<String, dynamic>> rows;
   late List<FinanceOperation> operations;
   late FinanceState state;
+  late _FixtureRepository repository;
 
   setUpAll(() async {
     final temp = await Directory.systemTemp.createTemp('finance-v1-test-');
@@ -50,10 +60,10 @@ void main() {
     operations = rows.map(FinanceOperation.fromMap).toList();
   });
 
-  setUp(() {
-    state = FinanceState(FinanceRepository(FinanceDatabase.instance))
-      ..operations = operations
-      ..changeMonth(DateTime(2026, 11));
+  setUp(() async {
+    repository = _FixtureRepository(List.of(operations));
+    state = FinanceState(repository)..changeMonth(DateTime(2026, 11));
+    await state.loadOperations();
   });
 
   tearDown(() => state.dispose());
@@ -88,6 +98,15 @@ void main() {
     expect(state.totalIncome, 0);
     expect(state.totalExpense, 200);
     expect(state.balance, -200);
+  });
+
+  test('loaded operations are protected from external changes', () {
+    expect(state.operations, operations);
+    expect(state.operations.clear, throwsUnsupportedError);
+
+    repository.operations.clear();
+    expect(state.operations, operations);
+    expect(state.balance, 940.50);
   });
 
   test('empty operation list has a zero balance', () {
