@@ -50,6 +50,62 @@ classDiagram
 
 [Исходники диаграммы](https://github.com/wepopbottles/lab8_finance_journal/tree/41717f90f8dedb9ba1cc0d27e8fa0a6cf7905742/lib)
 
+### Стало
+
+Диаграмма показывает все 12 классов, перечисление `OperationType`, каталог категорий и подготовку CSV по коду из `lib/` на коммите `55c2c9e` ветки `final/refactored`.
+
+```mermaid
+classDiagram
+    direction TB
+    class FinanceApp
+    class HomeScreen
+    class HomeScreenState["_HomeScreenState"]
+    class OperationFormScreen
+    class OperationFormScreenState["_OperationFormScreenState"]
+    class StatisticsScreen
+    class FinanceState
+    class FinanceCalculator
+    class FinanceRepository
+    class FinanceDatabase
+    class FinanceOperation
+    class CurrencyPreferences
+    class OperationType {
+        <<enumeration>>
+    }
+    class FinanceCategories["finance_categories.dart"] {
+        financeCategories
+    }
+    class FinanceCsvExport["finance_csv_export.dart"] {
+        prepareFinanceCsv()
+    }
+
+    FinanceApp ..> HomeScreen
+    HomeScreen ..> HomeScreenState
+    HomeScreenState *-- FinanceState
+    HomeScreenState ..> OperationFormScreen
+    HomeScreenState ..> StatisticsScreen
+    HomeScreenState ..> FinanceCsvExport
+    OperationFormScreen ..> OperationFormScreenState
+    OperationFormScreen --> FinanceOperation
+    OperationFormScreenState ..> FinanceCategories
+    OperationFormScreenState ..> OperationType
+    StatisticsScreen --> FinanceState
+    FinanceState --> FinanceRepository
+    FinanceState ..> FinanceCalculator
+    FinanceState --> FinanceOperation
+    FinanceState ..> FinanceCategories
+    FinanceState *-- CurrencyPreferences
+    FinanceCalculator ..> FinanceOperation
+    FinanceRepository --> FinanceDatabase
+    FinanceRepository ..> FinanceOperation
+    FinanceOperation --> OperationType
+    FinanceCsvExport ..> FinanceOperation
+```
+
+Форма и фильтр журнала используют один каталог категорий. `FinanceState` предоставляет список операций для чтения и делегирует хранение валюты в `CurrencyPreferences`. Главный экран вызывает `prepareFinanceCsv()` перед отправкой файла. Модель хранит тип операции как `OperationType` и преобразует его в прежнее строковое значение для SQLite.
+
+[Исходники после рефакторинга](https://github.com/wepopbottles/lab8_finance_journal/tree/55c2c9e0cf1057c9cf2fb71b545b0ec7bc3a1dfa/lib)
+
 ## Запахи кода в исходной версии
 
 Каждая строка соответствует одному будущему Issue. Проявления одного запаха можно показать отдельными блоками с кодом до и после.
