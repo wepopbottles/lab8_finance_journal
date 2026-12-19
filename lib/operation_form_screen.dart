@@ -1,5 +1,6 @@
 import 'package:flutter/material.dart';
 
+import 'finance_categories.dart';
 import 'finance_operation.dart';
 
 class OperationFormScreen extends StatefulWidget {
@@ -23,17 +24,6 @@ class _OperationFormScreenState
   OperationType type = OperationType.expense;
   String category = 'Продукты';
   DateTime date = DateTime.now();
-
-  final categories = [
-    'Продукты',
-    'Транспорт',
-    'Дом',
-    'Зарплата',
-    'Покупки',
-    'Развлечения',
-    'Здоровье',
-    'Другое',
-  ];
 
   @override
   void initState() {
@@ -164,7 +154,7 @@ class _OperationFormScreenState
               labelText: 'Категория',
               border: OutlineInputBorder(),
             ),
-            items: categories.map((item) {
+            items: financeCategories.map((item) {
               return DropdownMenuItem(
                 value: item,
                 child: Text(item),
