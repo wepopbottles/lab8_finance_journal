@@ -15,7 +15,7 @@ class FinanceState extends ChangeNotifier {
   bool isLoading = false;
   String? error;
 
-  String selectedCategory = 'Все категории';
+  String? selectedCategory;
 
   DateTime selectedMonth = DateTime(
     DateTime.now().year,
@@ -23,7 +23,6 @@ class FinanceState extends ChangeNotifier {
   );
 
   final List<String> categories = [
-    'Все категории',
     'Продукты',
     'Транспорт',
     'Дом',
@@ -52,14 +51,14 @@ class FinanceState extends ChangeNotifier {
   double get totalIncome {
     return FinanceCalculator.sumByType(
       filteredOperations,
-      'Доход',
+      OperationType.income,
     );
   }
 
   double get totalExpense {
     return FinanceCalculator.sumByType(
       filteredOperations,
-      'Расход',
+      OperationType.expense,
     );
   }
 
@@ -76,7 +75,7 @@ class FinanceState extends ChangeNotifier {
           item.date.month == selectedMonth.month;
 
       final sameCategory =
-          selectedCategory == 'Все категории' ||
+          selectedCategory == null ||
           item.category == selectedCategory;
 
       return sameMonth && sameCategory;
@@ -99,7 +98,7 @@ class FinanceState extends ChangeNotifier {
     final result = <String, double>{};
 
     for (final item in filteredOperations) {
-      if (item.type == 'Расход') {
+      if (item.type == OperationType.expense) {
         result[item.category] =
             (result[item.category] ?? 0) + item.amount;
       }
@@ -108,7 +107,7 @@ class FinanceState extends ChangeNotifier {
     return result;
   }
 
-  void changeCategory(String category) {
+  void changeCategory(String? category) {
     selectedCategory = category;
     notifyListeners();
   }

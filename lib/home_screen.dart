@@ -91,7 +91,7 @@ class _HomeScreenState extends State<HomeScreen> {
       ],
       ...state.operations.map((item) => [
             DateFormat('dd.MM.yyyy').format(item.date),
-            item.type,
+            item.type.storageValue,
             item.amount,
             item.category,
             item.description,
@@ -340,30 +340,25 @@ class _HomeScreenState extends State<HomeScreen> {
 
   Widget categoryFilter() {
     return DropdownButtonFormField<String>(
-      value: state.selectedCategory,
+      initialValue: state.selectedCategory,
       isExpanded: true,
       decoration: const InputDecoration(
         labelText: 'Фильтр по категории',
         border: OutlineInputBorder(),
       ),
-      items: state.categories.map((item) {
-        return DropdownMenuItem(
-          value: item,
-          child: Text(item),
-        );
-      }).toList(),
-      onChanged: (value) {
-        if (value != null) {
-          state.changeCategory(value);
-        }
-      },
+      items: [
+        const DropdownMenuItem<String>(child: Text('Все категории')),
+        for (final category in state.categories)
+          DropdownMenuItem(value: category, child: Text(category)),
+      ],
+      onChanged: state.changeCategory,
     );
   }
 
   Widget operationTile(
     FinanceOperation operation,
   ) {
-    final isIncome = operation.type == 'Доход';
+    final isIncome = operation.type == OperationType.income;
 
     return Card(
       child: ListTile(

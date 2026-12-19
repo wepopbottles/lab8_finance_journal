@@ -20,7 +20,7 @@ class _OperationFormScreenState
   final amountController = TextEditingController();
   final descriptionController = TextEditingController();
 
-  String type = 'Расход';
+  OperationType type = OperationType.expense;
   String category = 'Продукты';
   DateTime date = DateTime.now();
 
@@ -119,15 +119,15 @@ class _OperationFormScreenState
       body: ListView(
         padding: const EdgeInsets.all(16),
         children: [
-          SegmentedButton<String>(
-            segments: const [
+          SegmentedButton<OperationType>(
+            segments: [
               ButtonSegment(
-                value: 'Расход',
-                label: Text('Расход'),
+                value: OperationType.expense,
+                label: Text(OperationType.expense.label),
               ),
               ButtonSegment(
-                value: 'Доход',
-                label: Text('Доход'),
+                value: OperationType.income,
+                label: Text(OperationType.income.label),
               ),
             ],
             selected: {type},
@@ -135,7 +135,7 @@ class _OperationFormScreenState
               setState(() {
                 type = value.first;
 
-                if (type == 'Доход') {
+                if (type == OperationType.income) {
                   category = 'Зарплата';
                 } else {
                   category = 'Продукты';

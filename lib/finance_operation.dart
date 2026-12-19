@@ -1,7 +1,23 @@
+enum OperationType {
+  income('Доход', 'Доход'),
+  expense('Расход', 'Расход');
+
+  const OperationType(this.storageValue, this.label);
+
+  final String storageValue;
+  final String label;
+
+  static OperationType fromStorage(String value) {
+    for (final type in values) {
+      if (type.storageValue == value) return type;
+    }
+    throw FormatException('Неизвестный тип операции', value);
+  }
+}
 
 class FinanceOperation {
   final int? id;
-  final String type;
+  final OperationType type;
   final double amount;
   final String category;
   final String description;
@@ -19,7 +35,7 @@ class FinanceOperation {
   Map<String, dynamic> toMap() {
     return {
       'id': id,
-      'type': type,
+      'type': type.storageValue,
       'amount': amount,
       'category': category,
       'description': description,
@@ -27,12 +43,10 @@ class FinanceOperation {
     };
   }
 
-  factory FinanceOperation.fromMap(
-    Map<String, dynamic> map,
-  ) {
+  factory FinanceOperation.fromMap(Map<String, dynamic> map) {
     return FinanceOperation(
       id: map['id'] as int?,
-      type: map['type'] as String,
+      type: OperationType.fromStorage(map['type'] as String),
       amount: (map['amount'] as num).toDouble(),
       category: map['category'] as String,
       description: map['description'] as String,
