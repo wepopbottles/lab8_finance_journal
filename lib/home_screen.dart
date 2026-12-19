@@ -138,116 +138,113 @@ class _HomeScreenState extends State<HomeScreen> {
         return Scaffold(
           appBar: AppBar(
             title: const Text('Финансовый журнал'),
-            actions: [
-              IconButton(
-                tooltip: 'Экспорт CSV',
-                onPressed: exportCsv,
-                icon: const Icon(
-                  Icons.file_download_outlined,
-                ),
-              ),
-              IconButton(
-                tooltip: 'Валюта',
-                onPressed: chooseCurrency,
-                icon: const Icon(
-                  Icons.currency_exchange,
-                ),
-              ),
-            ],
+            actions: _buildAppBarActions(),
           ),
-          floatingActionButton: FloatingActionButton(
-            onPressed: () => openForm(),
-            child: const Icon(Icons.add),
-          ),
-          body: state.isLoading
-              ? const Center(
-                  child: CircularProgressIndicator(),
-                )
-              : state.error != null
-                  ? Center(
-                      child: Text(
-                        'Не удалось загрузить данные\n'
-                        '${state.error}',
-                      ),
-                    )
-                  : ListView(
-                      padding: const EdgeInsets.all(16),
-                      children: [
-                        monthSelector(),
-                        const SizedBox(height: 12),
-                        balanceCard(),
-                        const SizedBox(height: 12),
-                        Row(
-                          children: [
-                            Expanded(
-                              child: totalCard(
-                                'Доходы',
-                                state.totalIncome,
-                                Colors.green,
-                              ),
-                            ),
-                            const SizedBox(width: 10),
-                            Expanded(
-                              child: totalCard(
-                                'Расходы',
-                                state.totalExpense,
-                                Colors.red,
-                              ),
-                            ),
-                          ],
-                        ),
-                        const SizedBox(height: 18),
-                        Row(
-                          children: [
-                            const Expanded(
-                              child: Text(
-                                'Последние операции',
-                                style: TextStyle(
-                                  fontSize: 18,
-                                  fontWeight: FontWeight.w600,
-                                ),
-                              ),
-                            ),
-                            TextButton(
-                              onPressed: () {
-                                Navigator.push(
-                                  context,
-                                  MaterialPageRoute(
-                                    builder: (context) {
-                                      return StatisticsScreen(
-                                        state: state,
-                                      );
-                                    },
-                                  ),
-                                );
-                              },
-                              child: const Text('Статистика'),
-                            ),
-                          ],
-                        ),
-                        categoryFilter(),
-                        const SizedBox(height: 8),
-                        if (state.recentOperations.isEmpty)
-                          const Padding(
-                            padding: EdgeInsets.all(24),
-                            child: Center(
-                              child: Text(
-                                'Операций пока нет',
-                              ),
-                            ),
-                          )
-                        else
-                          ...state.recentOperations.map(
-                            operationTile,
-                          ),
-                      ],
-                    ),
+          floatingActionButton: _buildAddOperationButton(),
+          body: _buildBody(context),
         );
       },
     );
   }
 
-  Widget monthSelector() {
+  List<Widget> _buildAppBarActions() {
+    return [
+      IconButton(
+        tooltip: 'Экспорт CSV',
+        onPressed: exportCsv,
+        icon: const Icon(Icons.file_download_outlined),
+      ),
+      IconButton(
+        tooltip: 'Валюта',
+        onPressed: chooseCurrency,
+        icon: const Icon(Icons.currency_exchange),
+      ),
+    ];
+  }
+
+  Widget _buildAddOperationButton() {
+    return FloatingActionButton(
+      onPressed: () => openForm(),
+      child: const Icon(Icons.add),
+    );
+  }
+
+  Widget _buildBody(BuildContext context) {
+    if (state.isLoading) {
+      return const Center(child: CircularProgressIndicator());
+    }
+    if (state.error != null) {
+      return Center(
+        child: Text('Не удалось загрузить данные\n${state.error}'),
+      );
+    }
+
+    return ListView(
+      padding: const EdgeInsets.all(16),
+      children: [
+        _buildMonthFilter(),
+        const SizedBox(height: 12),
+        balanceCard(),
+        const SizedBox(height: 12),
+        _buildTotals(),
+        const SizedBox(height: 18),
+        _buildOperationsHeader(context),
+        _buildCategoryFilter(),
+        const SizedBox(height: 8),
+        ..._buildOperationTiles(),
+      ],
+    );
+  }
+
+  Widget _buildTotals() {
+    return Row(
+      children: [
+        Expanded(child: totalCard('Доходы', state.totalIncome, Colors.green)),
+        const SizedBox(width: 10),
+        Expanded(child: totalCard('Расходы', state.totalExpense, Colors.red)),
+      ],
+    );
+  }
+
+  Widget _buildOperationsHeader(BuildContext context) {
+    return Row(
+      children: [
+        const Expanded(
+          child: Text(
+            'Последние операции',
+            style: TextStyle(fontSize: 18, fontWeight: FontWeight.w600),
+          ),
+        ),
+        TextButton(
+          onPressed: () {
+            Navigator.push(
+              context,
+              MaterialPageRoute(
+                builder: (context) => StatisticsScreen(state: state),
+              ),
+            );
+          },
+          child: const Text('Статистика'),
+        ),
+      ],
+    );
+  }
+
+  List<Widget> _buildOperationTiles() {
+    final operations = state.recentOperations;
+    if (operations.isEmpty) {
+      return const [
+        Padding(
+          padding: EdgeInsets.all(24),
+          child: Center(child: Text('Операций пока нет')),
+        ),
+      ];
+    }
+
+    return operations.map(operationTile).toList();
+  }
+
+  Widget _buildMonthFilter() {
     return OutlinedButton.icon(
       onPressed: chooseMonth,
       icon: const Icon(Icons.calendar_month),
@@ -309,7 +306,7 @@ class _HomeScreenState extends State<HomeScreen> {
     );
   }
 
-  Widget categoryFilter() {
+  Widget _buildCategoryFilter() {
     return DropdownButtonFormField<String>(
       initialValue: state.selectedCategory,
       isExpanded: true,
