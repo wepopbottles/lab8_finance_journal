@@ -5,10 +5,12 @@ import 'finance_state.dart';
 
 class StatisticsScreen extends StatelessWidget {
   final FinanceState state;
+  final String currency;
 
   const StatisticsScreen({
     super.key,
     required this.state,
+    required this.currency,
   });
 
   @override
@@ -46,7 +48,7 @@ class StatisticsScreen extends StatelessWidget {
                       const Text('Расходы за месяц'),
                       const SizedBox(height: 8),
                       Text(
-                        '${NumberFormat('#,##0.00', 'ru').format(currentTotal)} ₽',
+                        '${NumberFormat('#,##0.00', 'ru').format(currentTotal)} $currency',
                         style: Theme.of(context)
                             .textTheme
                             .headlineMedium,
@@ -76,7 +78,7 @@ class StatisticsScreen extends StatelessWidget {
                       value: percent,
                     ),
                     trailing: Text(
-                      '${NumberFormat('#,##0.00', 'ru').format(entry.value)} ₽',
+                      '${NumberFormat('#,##0.00', 'ru').format(entry.value)} $currency',
                     ),
                   ),
                 );
