@@ -1,6 +1,7 @@
 import 'package:flutter/material.dart';
 import 'package:shared_preferences/shared_preferences.dart';
 
+import 'finance_categories.dart';
 import 'finance_operation.dart';
 import 'finance_repository.dart';
 import 'finance_calculator.dart';
@@ -22,16 +23,7 @@ class FinanceState extends ChangeNotifier {
     DateTime.now().month,
   );
 
-  final List<String> categories = [
-    'Продукты',
-    'Транспорт',
-    'Дом',
-    'Зарплата',
-    'Покупки',
-    'Развлечения',
-    'Здоровье',
-    'Другое',
-  ];
+  List<String> get categories => financeCategories;
 
   Future<void> loadOperations() async {
     isLoading = true;
