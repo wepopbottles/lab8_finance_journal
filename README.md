@@ -52,7 +52,7 @@ classDiagram
 
 ### Стало
 
-Диаграмма показывает все 12 классов, перечисление `OperationType`, каталог категорий и подготовку CSV по коду из `lib/` на коммите `55c2c9e` ветки `final/refactored`.
+Диаграмма показывает все 12 классов, перечисление `OperationType`, каталог категорий и подготовку CSV по коду из `lib/` на коммите `9100198` ветки `final/refactored`.
 
 ```mermaid
 classDiagram
@@ -82,8 +82,8 @@ classDiagram
     FinanceApp ..> HomeScreen
     HomeScreen ..> HomeScreenState
     HomeScreenState *-- FinanceState
-    HomeScreenState ..> OperationFormScreen
-    HomeScreenState ..> StatisticsScreen
+    HomeScreenState ..> OperationFormScreen : передаёт валюту
+    HomeScreenState ..> StatisticsScreen : передаёт валюту
     HomeScreenState ..> FinanceCsvExport
     OperationFormScreen ..> OperationFormScreenState
     OperationFormScreen --> FinanceOperation
@@ -102,9 +102,9 @@ classDiagram
     FinanceCsvExport ..> FinanceOperation
 ```
 
-Форма и фильтр журнала используют один каталог категорий. `FinanceState` предоставляет список операций для чтения и делегирует хранение валюты в `CurrencyPreferences`. Главный экран вызывает `prepareFinanceCsv()` перед отправкой файла. Модель хранит тип операции как `OperationType` и преобразует его в прежнее строковое значение для SQLite.
+Форма и фильтр журнала используют один каталог категорий. `FinanceState` предоставляет список операций для чтения и делегирует хранение валюты в `CurrencyPreferences`. Главный экран передаёт выбранный символ валюты форме операции и статистике. Он также вызывает `prepareFinanceCsv()` перед отправкой файла. Модель хранит тип операции как `OperationType` и преобразует его в прежнее строковое значение для SQLite.
 
-[Исходники после рефакторинга](https://github.com/wepopbottles/lab8_finance_journal/tree/55c2c9e0cf1057c9cf2fb71b545b0ec7bc3a1dfa/lib)
+[Исходники после рефакторинга](https://github.com/wepopbottles/lab8_finance_journal/tree/9100198aa77d03df55c0b631795a74cd776693aa/lib)
 
 ## Запахи кода в исходной версии
 
