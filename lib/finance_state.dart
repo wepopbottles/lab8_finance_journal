@@ -1,6 +1,6 @@
 import 'package:flutter/material.dart';
-import 'package:shared_preferences/shared_preferences.dart';
 
+import 'currency_preferences.dart';
 import 'finance_categories.dart';
 import 'finance_operation.dart';
 import 'finance_repository.dart';
@@ -8,6 +8,7 @@ import 'finance_calculator.dart';
 
 class FinanceState extends ChangeNotifier {
   final FinanceRepository repository;
+  final _currencyPreferences = const CurrencyPreferences();
 
   FinanceState(this.repository);
 
@@ -116,18 +117,11 @@ class FinanceState extends ChangeNotifier {
   }
 
   Future<void> saveCurrency(String currency) async {
-    final prefs = await SharedPreferences.getInstance();
-
-    await prefs.setString('currency', currency);
-
+    await _currencyPreferences.save(currency);
     notifyListeners();
   }
 
-  Future<String> getCurrency() async {
-    final prefs = await SharedPreferences.getInstance();
-
-    return prefs.getString('currency') ?? '₽';
-  }
+  Future<String> getCurrency() => _currencyPreferences.load();
 
   Future<void> addOperation(
     FinanceOperation operation,

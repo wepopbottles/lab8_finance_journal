@@ -1,11 +1,8 @@
-import 'dart:io';
-
-import 'package:csv/csv.dart';
 import 'package:flutter/material.dart';
 import 'package:intl/intl.dart';
-import 'package:path_provider/path_provider.dart';
 import 'package:share_plus/share_plus.dart';
 
+import 'finance_csv_export.dart';
 import 'finance_database.dart';
 import 'finance_operation.dart';
 import 'finance_repository.dart';
@@ -81,33 +78,7 @@ class _HomeScreenState extends State<HomeScreen> {
   }
 
   Future<void> exportCsv() async {
-    final rows = <List<dynamic>>[
-      [
-        'Дата',
-        'Тип',
-        'Сумма',
-        'Категория',
-        'Описание',
-      ],
-      ...state.operations.map((item) => [
-            DateFormat('dd.MM.yyyy').format(item.date),
-            item.type.storageValue,
-            item.amount,
-            item.category,
-            item.description,
-          ]),
-    ];
-
-    final csvText =
-        const ListToCsvConverter().convert(rows);
-
-    final directory = await getTemporaryDirectory();
-
-    final file = File(
-      '${directory.path}/finance_journal.csv',
-    );
-
-    await file.writeAsString('\uFEFF$csvText');
+    final file = await prepareFinanceCsv(state.operations);
 
     await Share.shareXFiles(
       [XFile(file.path)],
