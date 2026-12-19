@@ -1,18 +1,81 @@
-# lab8_finance_journal
+# Финансовый журнал
 
-A new Flutter project.
+> **Лабораторная работа по дисциплине «Рефакторинг программного обеспечения»**
 
-## Getting Started
+## Описание проекта
 
-This project is a starting point for a Flutter application.
+Flutter-приложение ведёт журнал доходов и расходов. Операции сохраняются в SQLite. Их можно фильтровать по месяцу и категории, просматривать итоги и статистику расходов, а также экспортировать журнал в CSV.
 
-A few resources to get you started if this is your first Flutter project:
+**Цель работы** — восстановить исходную архитектуру, выявить запахи кода и проверить поведение приложения до и после рефакторинга.
 
-- [Learn Flutter](https://docs.flutter.dev/get-started/learn-flutter)
-- [Write your first Flutter app](https://docs.flutter.dev/get-started/codelab)
-- [Flutter learning resources](https://docs.flutter.dev/reference/learning-resources)
+## Диаграммы классов
 
-For help getting started with Flutter development, view the
-[online documentation](https://docs.flutter.dev/), which offers tutorials,
-samples, guidance on mobile development, and a full API reference.
-# lab8_finance_journal
+### Было
+
+Диаграмма показывает все 11 классов из `lib/` на первом коммите `41717f9` и основные связи между ними.
+
+```mermaid
+classDiagram
+    direction TB
+    class FinanceApp
+    class HomeScreen
+    class HomeScreenState["_HomeScreenState"]
+    class OperationFormScreen
+    class OperationFormScreenState["_OperationFormScreenState"]
+    class StatisticsScreen
+    class FinanceState
+    class FinanceCalculator
+    class FinanceRepository
+    class FinanceDatabase
+    class FinanceOperation
+
+    FinanceApp ..> HomeScreen
+    HomeScreen ..> HomeScreenState
+    HomeScreenState *-- FinanceState
+    HomeScreenState ..> OperationFormScreen
+    HomeScreenState ..> StatisticsScreen
+    OperationFormScreen ..> OperationFormScreenState
+    OperationFormScreen --> FinanceOperation
+    OperationFormScreenState ..> FinanceOperation
+    StatisticsScreen --> FinanceState
+    FinanceState --> FinanceRepository
+    FinanceState ..> FinanceCalculator
+    FinanceState --> FinanceOperation
+    FinanceCalculator ..> FinanceOperation
+    FinanceRepository --> FinanceDatabase
+    FinanceRepository ..> FinanceOperation
+```
+
+`main()` запускает `FinanceApp`. Главный экран открывает форму операций и статистику. `FinanceState` управляет фильтрами и передаёт расчёт итогов в `FinanceCalculator`. Репозиторий преобразует записи SQLite в `FinanceOperation`, а состояние сохраняет выбранную валюту через `SharedPreferences`.
+
+[Исходники диаграммы](https://github.com/wepopbottles/lab8_finance_journal/tree/41717f90f8dedb9ba1cc0d27e8fa0a6cf7905742/lib)
+
+## Запахи кода в исходной версии
+
+Каждая строка соответствует одному будущему Issue. Проявления одного запаха можно показать отдельными блоками с кодом до и после.
+
+| № | Запах | Где проявляется и что можно изменить |
+| --- | --- | --- |
+| 1 | Одержимость элементарными типами | Тип операции задаётся строками `«Доход»` и `«Расход»` в модели, форме и расчётах. Ввести перечисление и сохранить прежние значения в SQLite и CSV. Строка `«Все категории»` служит подписью и признаком отсутствия фильтра. Отделить эти роли. |
+| 2 | Повторяющийся код | `FinanceState` и `_OperationFormScreenState` содержат одинаковый список категорий операций. Задать один каталог категорий, а пункт сброса фильтра добавлять только в фильтре. |
+| 3 | Нарушение инкапсуляции | Публичный список `FinanceState.operations` можно заменить или изменить в обход репозитория и уведомлений экрана. Сделать его приватным и сохранить доступ для чтения, в том числе для экспорта. |
+| 4 | Смешение обязанностей | `_HomeScreenState.exportCsv()` формирует строки CSV, пишет временный файл и открывает системное меню отправки. Выделить подготовку файла из экрана, сохранив столбцы и кодировку. `FinanceState` также напрямую читает и записывает настройку валюты. Выделить хранение настройки, сохранив ключ и значения. |
+| 5 | Длинный метод | `_HomeScreenState.build()` собирает команды экрана и содержимое журнала, включая итоги, фильтры и список операций. Выделить именованные методы для крупных частей экрана. |
+
+В первом коммите форма и статистика показывали рубли даже при выборе другой валюты. Это отдельный дефект поведения. В истории `main` уже есть [исправление отображения валюты](https://github.com/wepopbottles/lab8_finance_journal/commit/ab908a4) и [типизация операций из предыдущего цикла](https://github.com/wepopbottles/lab8_finance_journal/commit/b1f6f63).
+
+## Инструкция по запуску
+
+Нужны Flutter SDK с Dart 3.10 или совместимой версией Dart 3 и устройство или эмулятор с поддержкой `sqflite`.
+
+```bash
+flutter pub get
+flutter run
+```
+
+### Проверка
+
+```bash
+flutter test
+flutter analyze
+```
