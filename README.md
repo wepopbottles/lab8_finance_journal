@@ -52,7 +52,7 @@ classDiagram
 
 ### Стало
 
-Диаграмма показывает все 12 классов, перечисление `OperationType`, каталог категорий и подготовку CSV по коду из `lib/` на коммите `9100198` ветки `final/refactored`.
+Диаграмма показывает все 12 классов, перечисление `OperationType`, каталог категорий, отбор операций и подготовку CSV по коду из `lib/` на коммите `92c0610` ветки `final/refactored`.
 
 ```mermaid
 classDiagram
@@ -64,7 +64,12 @@ classDiagram
     class OperationFormScreenState["_OperationFormScreenState"]
     class StatisticsScreen
     class FinanceState
-    class FinanceCalculator
+    class FinanceCalculator {
+        sumByType()
+        balance()
+        expenseByCategory()
+    }
+    class FinanceSelection["finance_selection.dart"]
     class FinanceRepository
     class FinanceDatabase
     class FinanceOperation
@@ -91,7 +96,8 @@ classDiagram
     OperationFormScreenState ..> OperationType
     StatisticsScreen --> FinanceState
     FinanceState --> FinanceRepository
-    FinanceState ..> FinanceCalculator
+    FinanceState ..> FinanceSelection : отбор операций
+    FinanceState ..> FinanceCalculator : расчёт статистики
     FinanceState --> FinanceOperation
     FinanceState ..> FinanceCategories
     FinanceState *-- CurrencyPreferences
@@ -102,9 +108,11 @@ classDiagram
     FinanceCsvExport ..> FinanceOperation
 ```
 
+`FinanceState` делегирует отбор по месяцу и категории функции `selectFinanceOperations()`, а выбор пяти последних операций — `selectRecentFinanceOperations()`. Обе функции находятся в `finance_selection.dart`. По отобранным операциям `FinanceCalculator` считает доходы, расходы, баланс и группирует расходы по категориям.
+
 Форма и фильтр журнала используют один каталог категорий. `FinanceState` предоставляет список операций для чтения и делегирует хранение валюты в `CurrencyPreferences`. Главный экран передаёт выбранный символ валюты форме операции и статистике. Он также вызывает `prepareFinanceCsv()` перед отправкой файла. Модель хранит тип операции как `OperationType` и преобразует его в прежнее строковое значение для SQLite.
 
-[Исходники после рефакторинга](https://github.com/wepopbottles/lab8_finance_journal/tree/9100198aa77d03df55c0b631795a74cd776693aa/lib)
+[Исходники после рефакторинга](https://github.com/wepopbottles/lab8_finance_journal/tree/92c0610d3fe3c373d83e2ad410d2452b6123d454/lib)
 
 ## Запахи кода в исходной версии
 
