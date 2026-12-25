@@ -97,22 +97,17 @@ class FinanceState extends ChangeNotifier {
 
   Future<String> getCurrency() => _currencyPreferences.load();
 
-  Future<void> addOperation(
-    FinanceOperation operation,
-  ) async {
-    await repository.addOperation(operation);
-    await loadOperations();
-  }
+  Future<void> addOperation(FinanceOperation operation) =>
+      _writeAndReload(() => repository.addOperation(operation));
 
-  Future<void> updateOperation(
-    FinanceOperation operation,
-  ) async {
-    await repository.updateOperation(operation);
-    await loadOperations();
-  }
+  Future<void> updateOperation(FinanceOperation operation) =>
+      _writeAndReload(() => repository.updateOperation(operation));
 
-  Future<void> deleteOperation(int id) async {
-    await repository.deleteOperation(id);
+  Future<void> deleteOperation(int id) =>
+      _writeAndReload(() => repository.deleteOperation(id));
+
+  Future<void> _writeAndReload(Future<void> Function() write) async {
+    await write();
     await loadOperations();
   }
 }
