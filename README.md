@@ -52,7 +52,7 @@ classDiagram
 
 ### Стало
 
-Диаграмма показывает все 12 классов, перечисление `OperationType`, каталог категорий, отбор операций и подготовку CSV по коду из `lib/` на коммите `92c0610` ветки `final/refactored`.
+Диаграмма показывает все 12 классов, перечисление `OperationType`, каталог категорий, отбор операций и подготовку CSV по коду из `lib/` на коммите `bcc2b88` ветки `final/refactored`.
 
 ```mermaid
 classDiagram
@@ -63,7 +63,9 @@ classDiagram
     class OperationFormScreen
     class OperationFormScreenState["_OperationFormScreenState"]
     class StatisticsScreen
-    class FinanceState
+    class FinanceState {
+        -_writeAndReload()
+    }
     class FinanceCalculator {
         sumByType()
         balance()
@@ -110,9 +112,11 @@ classDiagram
 
 `FinanceState` делегирует отбор по месяцу и категории функции `selectFinanceOperations()`, а выбор пяти последних операций — `selectRecentFinanceOperations()`. Обе функции находятся в `finance_selection.dart`. По отобранным операциям `FinanceCalculator` считает доходы, расходы, баланс и группирует расходы по категориям.
 
+Добавление, изменение и удаление операций используют приватный метод `FinanceState._writeAndReload()`. Он дожидается успешной записи в репозиторий и затем перечитывает список.
+
 Форма и фильтр журнала используют один каталог категорий. `FinanceState` предоставляет список операций для чтения и делегирует хранение валюты в `CurrencyPreferences`. Главный экран передаёт выбранный символ валюты форме операции и статистике. Он также вызывает `prepareFinanceCsv()` перед отправкой файла. Модель хранит тип операции как `OperationType` и преобразует его в прежнее строковое значение для SQLite.
 
-[Исходники после рефакторинга](https://github.com/wepopbottles/lab8_finance_journal/tree/92c0610d3fe3c373d83e2ad410d2452b6123d454/lib)
+[Исходники после рефакторинга](https://github.com/wepopbottles/lab8_finance_journal/tree/bcc2b88b7f49c610b9956540280c1f80b9b242e1/lib)
 
 ## Запахи кода в исходной версии
 
