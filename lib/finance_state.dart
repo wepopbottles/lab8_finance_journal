@@ -4,6 +4,7 @@ import 'currency_preferences.dart';
 import 'finance_categories.dart';
 import 'finance_operation.dart';
 import 'finance_repository.dart';
+import 'finance_selection.dart';
 import 'finance_calculator.dart';
 
 class FinanceState extends ChangeNotifier {
@@ -63,44 +64,17 @@ class FinanceState extends ChangeNotifier {
     );
   }
 
-  List<FinanceOperation> get filteredOperations {
-    return _operations.where((item) {
-      final sameMonth =
-          item.date.year == selectedMonth.year &&
-          item.date.month == selectedMonth.month;
+  List<FinanceOperation> get filteredOperations => selectFinanceOperations(
+        _operations,
+        month: selectedMonth,
+        category: selectedCategory,
+      );
 
-      final sameCategory =
-          selectedCategory == null ||
-          item.category == selectedCategory;
+  List<FinanceOperation> get recentOperations =>
+      selectRecentFinanceOperations(filteredOperations);
 
-      return sameMonth && sameCategory;
-    }).toList();
-  }
-
-  List<FinanceOperation> get recentOperations {
-    final list = List<FinanceOperation>.from(
-      filteredOperations,
-    );
-
-    list.sort(
-      (a, b) => b.date.compareTo(a.date),
-    );
-
-    return list.take(5).toList();
-  }
-
-  Map<String, double> get expenseByCategory {
-    final result = <String, double>{};
-
-    for (final item in filteredOperations) {
-      if (item.type == OperationType.expense) {
-        result[item.category] =
-            (result[item.category] ?? 0) + item.amount;
-      }
-    }
-
-    return result;
-  }
+  Map<String, double> get expenseByCategory =>
+      FinanceCalculator.expenseByCategory(filteredOperations);
 
   void changeCategory(String? category) {
     selectedCategory = category;
